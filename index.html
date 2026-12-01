@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gabriel Galeano, analista de datos y BI en Corrientes, Argentina. Tableros en Power BI, SQL y Python con IA, y experiencia en tesorería y finanzas.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gabriel Galeano · Datos y BI">
+<meta property="og:description" content="Gabriel Galeano, analista de datos y BI en Corrientes, Argentina. Tableros en Power BI, SQL y Python con IA, y experiencia en tesorería y finanzas.">
+<meta property="og:image" content="assets/foto.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232E6A4F'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='%23F3F6F3' text-anchor='middle'%3EGG%3C/text%3E%3C/svg%3E">
+<title>Gabriel Galeano · Analista de Datos y BI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: libro mayor. Cada caso es un asiento: contexto a la izquierda, la prueba (circuito, conciliación, captura) a la derecha. */
+:root {
+  --paper: #F3F6F3;
+  --card: #FFFFFF;
+  --ink: #15211C;
+  --muted: #56645E;
+  --line: #D3DCD6;
+  --accent: #2E6A4F;
+  --accent-soft: #DCEBE2;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1513; --card: #151E1A; --ink: #E5ECE8; --muted: #9AA8A1; --line: #27352E;
+    --accent: #72C196; --accent-soft: #1B2F25; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1513; --card: #151E1A; --ink: #E5ECE8; --muted: #9AA8A1; --line: #27352E;
+  --accent: #72C196; --accent-soft: #1B2F25; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--body); padding-inline: 16px; padding-block: 0 40px; margin: 0; }
+.wrap { max-width: 1080px; margin-inline: auto; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 112%; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+.eyebrow { font: 500 0.75rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+img { max-width: 100%; display: block; }
+
+/* encabezado */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-block: 14px; }
+.brand { font: 700 1.05rem/1 var(--display); font-stretch: 118%; color: var(--ink); text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; font-size: 0.92rem; }
+.nav a { color: var(--ink); text-decoration: none; }
+.nav a:hover { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 0.9rem/1 var(--body); padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--accent); text-decoration: none; cursor: pointer; background: transparent; color: var(--accent); }
+.btn.solid { background: var(--accent); color: var(--paper); }
+.btn:hover { filter: brightness(1.08); }
+
+/* presentación */
+.hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; padding-block: 48px 36px; }
+.hero > div { min-width: 0; }
+.who { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.who img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--line); }
+.who strong { display: block; font: 700 1.25rem/1.2 var(--display); font-stretch: 112%; }
+.hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.05; font-weight: 800; margin-block: 0 18px; }
+.hero p { max-width: 58ch; color: var(--muted); margin: 0 0 24px; font-size: 1.06rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.ledger { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.ledger-title { font: 600 0.8rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 12px; }
+.row { display: flex; justify-content: space-between; gap: 16px; padding-block: 9px; border-bottom: 1px dashed var(--line); font-size: 0.95rem; }
+.row span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.row.total { border-bottom: 0; border-top: 2px solid var(--ink); margin-top: 4px; font-weight: 600; }
+.stamp { display: inline-block; margin-top: 14px; font: 600 0.78rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 2px solid var(--accent); padding: 7px 10px; border-radius: 3px; transform: rotate(-3deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .stamp { transition: transform 0.3s ease; }
+  .ledger:hover .stamp { transform: rotate(-6deg) scale(1.05); }
+}
+
+/* cifras */
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); margin-block: 8px 24px; }
+.figure { padding: 20px 18px; min-width: 0; }
+.figure + .figure { border-left: 1px solid var(--line); }
+.figure strong { display: block; font: 700 1.9rem/1.1 var(--display); font-stretch: 105%; font-variant-numeric: tabular-nums; }
+.figure span { display: block; color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+/* secciones */
+section.block { padding-block: 40px; scroll-margin-top: 64px; }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+.block-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 750; }
+.block-head p { margin: 0; color: var(--muted); max-width: 52ch; }
+
+/* casos */
+.cases { display: grid; gap: 22px; }
+.case { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.case > div { min-width: 0; }
+.case h3 { font-size: 1.45rem; font-weight: 750; margin-block: 8px 6px; }
+.meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+.case p { margin: 0 0 14px; max-width: 60ch; }
+.result { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.95rem; margin-bottom: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.chips li { font: 500 0.78rem/1 var(--mono); padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+
+.flow { display: flex; flex-direction: column; }
+.step { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--paper); }
+.step b { display: block; font-family: var(--display); font-stretch: 108%; font-size: 1.05rem; }
+.step small { color: var(--muted); font-size: 0.85rem; }
+.step.final { border-color: var(--accent); }
+.arrow { text-align: center; color: var(--accent); font: 500 1rem/1.6 var(--mono); }
+
+.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; }
+.module { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--paper); min-width: 0; }
+.module b { display: block; font-family: var(--display); font-stretch: 108%; }
+.module small { color: var(--muted); font-size: 0.84rem; }
+
+/* portfolio */
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.work { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.work figure { margin: 0; background: #0E1A2B; aspect-ratio: 16 / 9; max-width: 100%; }
+.work figure img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.work .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.work h3 { font-size: 1.25rem; font-weight: 750; }
+.work p { margin: 0; color: var(--muted); }
+.work .more { margin-top: auto; font-weight: 600; }
+
+/* servicios */
+.services { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.service { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.service h3 { font-size: 1.25rem; font-weight: 750; }
+.service p { margin: 0; color: var(--muted); }
+.service .more { margin-top: auto; padding-top: 6px; font-weight: 600; }
+.process { list-style: none; counter-reset: paso; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; margin: 22px 0 0; border-block: 1px solid var(--line); }
+.process li { counter-increment: paso; padding: 16px 18px; min-width: 0; }
+.process li + li { border-left: 1px solid var(--line); }
+.process b { display: block; font-family: var(--display); font-stretch: 108%; }
+.process b::before { content: counter(paso, decimal-leading-zero) " · "; font: 500 0.8rem/1 var(--mono); color: var(--accent); }
+.process span { color: var(--muted); font-size: 0.9rem; }
+
+/* experiencia */
+.timeline { display: grid; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.job { display: grid; grid-template-columns: 150px 1fr; gap: 6px 24px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.job:last-child { border-bottom: 0; }
+.job > div { min-width: 0; }
+.job .when { font: 500 0.85rem/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.job h3 { font-size: 1.05rem; font-weight: 700; font-stretch: 105%; }
+.job .org { color: var(--muted); font-size: 0.92rem; }
+.job p { margin: 4px 0 0; font-size: 0.95rem; }
+
+/* habilidades y formación */
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 32px; }
+.skills div { min-width: 0; }
+.skills h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.edu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+.edu div { border-top: 2px solid var(--ink); padding-top: 12px; min-width: 0; }
+.edu h3 { font-size: 1rem; font-weight: 700; }
+.edu p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+/* contacto */
+.contact { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+.contact > div { min-width: 0; }
+.contact h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 780; margin-bottom: 10px; }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mail code { font: 500 1rem/1.3 var(--mono); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); user-select: all; overflow-wrap: anywhere; }
+.links { display: grid; gap: 8px; }
+.copied { font-size: 0.85rem; color: var(--accent); min-height: 1.2em; margin-top: 6px; }
+footer { color: var(--muted); font-size: 0.85rem; padding-block: 28px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 860px) {
+  .hero, .case, .contact, .gallery, .services { grid-template-columns: 1fr; }
+  .process { grid-template-columns: repeat(2, 1fr); }
+  .process li:nth-child(3) { border-left: 0; }
+  .process li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .figures { grid-template-columns: repeat(2, 1fr); }
+  .figure:nth-child(3) { border-left: 0; }
+  .figure:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .figures { grid-template-columns: 1fr; }
+  .figure + .figure { border-left: 0; border-top: 1px solid var(--line); }
+  .process { grid-template-columns: 1fr; }
+  .process li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .modules { grid-template-columns: 1fr; }
+  .case, .contact { padding: 20px; }
+  .job { grid-template-columns: 1fr; }
+  .nav { gap: 6px 14px; }
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Gabriel Galeano</a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#servicios">Servicios</a>
+      <a href="#casos">Casos</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#experiencia">Experiencia</a>
+      <a href="#contacto">Contacto</a>
+      <a class="btn" href="cv/Gabriel_Galeano_CV.pdf" target="_blank" rel="noopener">CV en PDF</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="inicio">
+  <section class="hero">
+    <div>
+      <div class="who">
+        <img src="assets/foto.jpg" alt="Foto de Gabriel Galeano" width="84" height="84">
+        <div>
+          <strong>Gabriel Galeano</strong>
+          <span class="eyebrow">Analista de Datos y BI · Corrientes, Argentina · Remoto</span>
+        </div>
+      </div>
+      <h1>Tableros que cierran con los números del negocio.</h1>
+      <p>Integro datos de ERP, APIs y planillas, los modelo en PostgreSQL con IA y los llevo a Power BI. Antes de trabajar con datos fui tesorero, así que cada tablero que entrego lo valido contra la fuente.</p>
+      <div class="actions">
+        <a class="btn solid" href="#casos">Ver casos</a>
+        <a class="btn" href="cv/Gabriel_Galeano_CV.pdf" target="_blank" rel="noopener">Descargar CV</a>
+        <a class="btn" href="#contacto">Contacto</a>
+      </div>
+    </div>
+    <aside class="ledger" aria-label="Ejemplo de control de cierre">
+      <p class="ledger-title">Control de cierre · Liquidación ARMD</p>
+      <div class="row"><span>Registros liquidados</span><span>37.740</span></div>
+      <div class="row"><span>Totales mensuales en PostgreSQL</span><span>ago · sep · oct</span></div>
+      <div class="row"><span>Totales mensuales en Power BI</span><span>ago · sep · oct</span></div>
+      <div class="row total"><span>Diferencia</span><span>$ 0,00</span></div>
+      <span class="stamp">Conciliado</span>
+    </aside>
+  </section>
+
+  <div class="figures" aria-label="Cifras clave">
+    <div class="figure"><strong>4.000+</strong><span>profesionales en el sistema de liquidación de honorarios</span></div>
+    <div class="figure"><strong>97,5 %</strong><span>de 18.000+ ciclos de sincronización sin errores en un mes</span></div>
+    <div class="figure"><strong>11.405</strong><span>órdenes de venta conciliadas hasta diferencia cero</span></div>
+    <div class="figure"><strong>21</strong><span>cuentas bancarias conciliadas a diario como tesorero</span></div>
+  </div>
+
+  <section class="block" id="servicios">
+    <div class="block-head">
+      <h2>Servicios</h2>
+      <p>Para pymes, consultoras y equipos de administración. Trabajo remoto, con presupuesto cerrado por proyecto o por hora.</p>
+    </div>
+    <div class="services">
+      <article class="service">
+        <div class="eyebrow">01 · Power BI</div>
+        <h3>Tableros que cierran con la fuente</h3>
+        <p>Desde tu Excel, tu ERP o tu base de datos: modelo en estrella, medidas DAX y un tablero claro. Antes de entregarlo, valido cada número contra el sistema de origen.</p>
+        <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/proyecto-modelo-comercial-datos-sucios" target="_blank" rel="noopener">Ver un ejemplo →</a>
+      </article>
+      <article class="service">
+        <div class="eyebrow">02 · Conciliaciones</div>
+        <h3>Ventas, medios de pago y bancos</h3>
+        <p>Cruce automático de tu sistema contra Mercado Pago, tarjetas, transferencias y extractos bancarios, con cada diferencia clasificada y la acción a tomar, hasta llegar a cero.</p>
+        <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/conciliacion-ventas-medios-de-pago" target="_blank" rel="noopener">Ver un ejemplo →</a>
+      </article>
+      <article class="service">
+        <div class="eyebrow">03 · Automatización</div>
+        <h3>Excel y Google Sheets que se actualizan solos</h3>
+        <p>Power Query para unificar planillas con formatos distintos y Apps Script para consolidar sucursales, controlar errores y mandar un resumen por mail todas las mañanas.</p>
+        <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/automatizacion-google-sheets-apps-script" target="_blank" rel="noopener">Ver un ejemplo →</a>
+      </article>
+      <article class="service">
+        <div class="eyebrow">04 · Integración de datos</div>
+        <h3>De tu API a PostgreSQL y Power BI</h3>
+        <p>Pipelines con carga incremental, historial completo, bitácora y controles de calidad, desarrollados con IA (Claude Code) y probados antes de ponerlos en producción.</p>
+        <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/pipeline-api-postgresql-powerbi" target="_blank" rel="noopener">Ver un ejemplo →</a>
+      </article>
+    </div>
+    <ol class="process" aria-label="Cómo trabajo">
+      <li><b>Relevamiento</b><span>Entiendo el proceso y reviso tus datos reales.</span></li>
+      <li><b>Propuesta</b><span>Alcance, plazo y precio cerrados antes de empezar.</span></li>
+      <li><b>Entrega validada</b><span>Cada número controlado contra la fuente, con documentación.</span></li>
+      <li><b>Acompañamiento</b><span>Ajustes y una capacitación corta para tu equipo.</span></li>
+    </ol>
+  </section>
+
+  <section class="block" id="casos">
+    <div class="block-head">
+      <h2>Casos</h2>
+      <p>Proyectos reales, contados sin datos de clientes ni de pacientes.</p>
+    </div>
+    <div class="cases">
+
+      <article class="case">
+        <div>
+          <div class="eyebrow">Pipeline de datos + tablero</div>
+          <h3>Liquidación de honorarios en producción</h3>
+          <div class="meta">ARMD S.R.L. · internación domiciliaria · cliente propio · 2026</div>
+          <p>El cliente necesitaba liquidar honorarios variables de cientos de profesionales y detectar errores de carga antes de pagar. Lideré el proyecto de punta a punta: relevamiento, alcance, presupuestos, desarrollo y puesta en producción.</p>
+          <p>La lógica de negocio (tarifas por vigencia, topes diarios y mensuales, solapamientos y duplicados) vive en vistas de PostgreSQL, y Power BI muestra la liquidación y las alertas. La desarrollé con Claude Code: definí las reglas y validé cada resultado.</p>
+          <div class="result">Más de 4.000 profesionales y 200 pacientes. Los totales mensuales coinciden exactamente entre la base y el tablero.</div>
+          <ul class="chips"><li>Claude Code</li><li>Python con IA</li><li>PostgreSQL</li><li>Power BI</li><li>DAX</li></ul>
+        </div>
+        <div class="flow" aria-label="Circuito de datos">
+          <div class="step"><b>API del cliente + 8 planillas</b><small>turnos, asistencias, pacientes, profesionales, adelantos, viáticos</small></div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div class="step"><b>Python · orquestador de 16 pasos</b><small>sincronización incremental, ciclos de menos de 2 minutos, backup diario</small></div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div class="step"><b>PostgreSQL · modelo en capas</b><small>tablas crudas → vistas de negocio → tablas para consumo</small></div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div class="step final"><b>Power BI · 14 páginas, 160 medidas</b><small>liquidación, auditoría de errores, duplicados y solapamientos</small></div>
+        </div>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="eyebrow">Conciliación</div>
+          <h3>Ventas conciliadas a diferencia cero</h3>
+          <div class="meta">Plataforma de venta de entradas · proyecto para Sudata · 2026</div>
+          <p>Las ventas del tablero no coincidían con el BackOffice. Crucé órdenes, medios de pago y notificaciones de pago hasta explicar cada diferencia, y le reporté al equipo de ETL las inconsistencias de origen.</p>
+          <div class="result">11.405 órdenes conciliadas, con diferencia final en cero.</div>
+          <ul class="chips"><li>SQL con IA</li><li>Power BI</li><li>DAX</li><li>Excel</li></ul>
+        </div>
+        <aside class="ledger" aria-label="Resumen de la conciliación">
+          <p class="ledger-title">Conciliación de un mes de ventas</p>
+          <div class="row"><span>Órdenes</span><span>11.405</span></div>
+          <div class="row"><span>Fuente de control</span><span>BackOffice</span></div>
+          <div class="row"><span>Cruce</span><span>órdenes · pagos</span></div>
+          <div class="row"><span>Diferencias sin explicar</span><span>0</span></div>
+          <div class="row total"><span>Diferencia final</span><span>$ 0,00</span></div>
+          <span class="stamp">Conciliado</span>
+        </aside>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="eyebrow">Proyecto propio</div>
+          <h3>Plataforma web integral de gestión para empresas</h3>
+          <div class="meta">Operación, finanzas, recursos humanos y decisiones · 2026</div>
+          <p>Se conecta al sistema de gestión de cada empresa (Tango Gestión, Odoo o planillas) o lo reemplaza, con plantillas para comercio y distribución, servicios, sector público y finanzas personales. La desarrollo de punta a punta con Claude Code.</p>
+          <div class="result">Suma lectura de comprobantes con IA, un servidor MCP y un asistente de IA en piloto, probado con más de 200 preguntas.</div>
+          <ul class="chips"><li>Claude Code</li><li>FastAPI</li><li>React</li><li>PostgreSQL</li><li>MCP</li></ul>
+        </div>
+        <div class="modules" aria-label="Módulos de la plataforma">
+          <div class="module"><b>Ventas y cobranzas</b><small>clientes, deudores y facturas a cobrar</small></div>
+          <div class="module"><b>Compras y pagos</b><small>proveedores, vencimientos y cheques</small></div>
+          <div class="module"><b>Stock y precios</b><small>rotación, margen y reposición</small></div>
+          <div class="module"><b>Caja y bancos</b><small>saldos y conciliación bancaria</small></div>
+          <div class="module"><b>Caja proyectada</b><small>día por día y a 13 semanas</small></div>
+          <div class="module"><b>Decisiones</b><small>plan semanal, simulador y financiamiento</small></div>
+          <div class="module"><b>Recursos humanos</b><small>legajos, asistencia, sueldos y portal</small></div>
+          <div class="module"><b>Riesgo y alertas</b><small>deudores en el BCRA y vencimientos fiscales</small></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="block" id="portfolio">
+    <div class="block-head">
+      <h2>Portfolio</h2>
+      <p>Proyectos resueltos de punta a punta, con el código y los datos publicados en GitHub. Los datos son ficticios o están anonimizados.</p>
+    </div>
+    <div class="gallery">
+      <article class="work">
+        <figure><img src="assets/demo-conciliacion-ventas.png" alt="Resumen de la conciliación: 2.400 órdenes, 97,1 % conciliadas, 83 diferencias para revisar y diferencia sin explicar de cero pesos" loading="lazy" width="1104" height="700"></figure>
+        <div class="body">
+          <div class="eyebrow">Conciliación · Python con IA · Excel</div>
+          <h3>Ventas contra medios de pago</h3>
+          <p>2.400 órdenes cruzadas contra Mercado Pago, Payway y el banco. Detecta cobros faltantes, duplicados, devoluciones y cobros sin orden, y entrega un Excel con la acción para cada caso.</p>
+          <ul class="chips"><li>Python con IA</li><li>pandas</li><li>Excel</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/conciliacion-ventas-medios-de-pago" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+      <article class="work">
+        <figure><img src="assets/demo-conciliacion-bancaria.png" alt="Hoja de conciliación bancaria de tres cuentas con saldo según banco y según libros ajustados y diferencia cero" loading="lazy" width="1484" height="1091"></figure>
+        <div class="body">
+          <div class="eyebrow">Conciliación bancaria · Power Query</div>
+          <h3>Tres bancos contra el mayor, en Excel</h3>
+          <p>Extractos con formatos distintos unificados con Power Query y cruzados uno a uno con el mayor del ERP: cheques no cobrados, depósitos en tránsito y gastos sin registrar, con diferencia cero.</p>
+          <ul class="chips"><li>Power Query</li><li>Excel</li><li>Tesorería</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/conciliacion-bancaria-excel-power-query" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+      <article class="work">
+        <figure><img src="assets/demo-apps-script.png" alt="Resumen de ventas de cuatro sucursales en Google Sheets, semana actual contra la anterior" loading="lazy" width="1100" height="793"></figure>
+        <div class="body">
+          <div class="eyebrow">Automatización · Apps Script</div>
+          <h3>Sucursales consolidadas con mail diario</h3>
+          <p>Consolida las planillas de cuatro sucursales, corrige formatos, avisa de días sin cargar y filas duplicadas, y manda un resumen por mail todas las mañanas.</p>
+          <ul class="chips"><li>Google Sheets</li><li>Apps Script</li><li>Automatización</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/automatizacion-google-sheets-apps-script" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+      <article class="work">
+        <figure><img src="assets/demo-pipeline.png" alt="Ejecución del pipeline: dos cargas incrementales con reintentos y controles de calidad en verde" loading="lazy" width="1000" height="745"></figure>
+        <div class="body">
+          <div class="eyebrow">Ingeniería de datos · PostgreSQL</div>
+          <h3>Pipeline incremental de API a Power BI</h3>
+          <p>Trae solo lo que cambió desde la última carga, guarda el historial completo en PostgreSQL, cruza las ventas con el dólar oficial del BCRA y deja un modelo estrella listo para Power BI.</p>
+          <ul class="chips"><li>Python con IA</li><li>PostgreSQL</li><li>APIs REST</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/pipeline-api-postgresql-powerbi" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+      <article class="work">
+        <figure><img src="assets/catman-scorecard.jpg" alt="Tablero Catman Review: scorecard ejecutivo con valor total, crecimiento, share, tendencia mensual y valor por plaza" loading="lazy" width="1200" height="676"></figure>
+        <div class="body">
+          <div class="eyebrow">Análisis comercial · Category Management</div>
+          <h3>Catman Review de bebidas</h3>
+          <p>Análisis de una categoría con 7 marcas por plaza, marca, segmento, sabor y tamaño. Scorecard en valor y volumen, detección de oportunidades y diccionario de medidas, en 4 páginas.</p>
+          <ul class="chips"><li>Power Query</li><li>DAX</li><li>Modelado</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/catman-review-categoria-bebidas" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+      <article class="work">
+        <figure><img src="assets/comercial-ejecutiva.jpg" alt="Dashboard comercial: ventas totales, ganancia, transacciones, ticket promedio, ventas por segmento y por categoría" loading="lazy" width="1197" height="676"></figure>
+        <div class="body">
+          <div class="eyebrow">Calidad de datos · Modelado</div>
+          <h3>Modelo comercial desde datos sucios</h3>
+          <p>Cuatro archivos CSV con errores reales: nulos, duplicados, tipos y formatos inconsistentes. Limpieza en Power Query, modelo en estrella, librería de medidas y un tablero de rentabilidad y segmentación. Fue la prueba técnica que me abrió la colaboración con Sudata.</p>
+          <ul class="chips"><li>Power Query</li><li>Modelo estrella</li><li>DAX</li></ul>
+          <a class="more" href="https://github.com/ggaleano1994-git/bi-portfolio/tree/main/proyecto-modelo-comercial-datos-sucios" target="_blank" rel="noopener">Ver el proyecto en GitHub →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="experiencia">
+    <div class="block-head">
+      <h2>Experiencia</h2>
+      <p>Datos y BI desde 2025, sobre una base de más de 8 años en administración y finanzas.</p>
+    </div>
+    <div class="timeline">
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Analista BI (freelance)</h3><div class="org">Sudata</div><p>Casi 10 tableros de Power BI de distintos clientes conectados al ERP Fudo: consultas por API con Postman y en PostgreSQL con pgAdmin, validación de todos los datos y visuales con Deneb.</p></div></div>
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Analista y Desarrollador de Datos (freelance)</h3><div class="org">ARMD S.R.L. · internación domiciliaria</div><p>Sistema de liquidación de honorarios desarrollado con IA: Python, PostgreSQL y Power BI en producción.</p></div></div>
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Analista de Gestión (part-time)</h3><div class="org">DAR Consulting · consultora de gestión</div><p>Mantenimiento y optimización de tableros de Power BI de clientes de distintos rubros, cada uno con su propia base de datos.</p></div></div>
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Desarrollador</h3><div class="org">Proyecto propio</div><p>Plataforma web integral de gestión para empresas: operación, finanzas, recursos humanos y decisiones.</p></div></div>
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Capacitador, módulo Power BI e IA</h3><div class="org">UTN, Facultad Regional Resistencia · curso Decisiones Gerenciales con Datos</div><p>Módulo completo para mandos medios, con 12 videos, lecturas, prácticos y guías.</p></div></div>
+      <div class="job"><div class="when">2026 – hoy</div><div><h3>Analista Financiero-Contable (part-time)</h3><div class="org">Los Tilos Salud · distribuidora de insumos médicos</div><p>Conciliación integral de Odoo, incluidas 7 cuentas bancarias; informes gerenciales de deuda e ingresos, prebalances y revisión de DDJJ de IVA; automatización del ERP por API y MCP de Claude.</p></div></div>
+      <div class="job"><div class="when">2025</div><div><h3>Analista de Validación (part-time)</h3><div class="org">Softlyst S.A.S.</div><p>Validación y control de datasets con Excel y Power BI.</p></div></div>
+      <div class="job"><div class="when">2024 – 2026</div><div><h3>Tesorero</h3><div class="org">Cesar Farizano e Hijos S.R.L.</div><p>Tesorería de un grupo de 3 empresas y conciliación diaria de 21 cuentas bancarias en Tango Gestión. Promovido desde Ejecutivo de Cuentas.</p></div></div>
+      <div class="job"><div class="when">2016 – 2024</div><div><h3>Administración en el sector salud</h3><div class="org">S.C.I.S. Medicina Privada · Sanatorio del Norte</div><p>Cuentas corrientes de prestadores, autorizaciones, facturación y casos de ART.</p></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="habilidades">
+    <div class="block-head"><h2>Habilidades</h2></div>
+    <div class="skills">
+      <div><h3>Power BI</h3><ul class="chips"><li>DAX</li><li>Power Query</li><li>Deneb</li><li>Modelado dimensional</li><li>Service</li><li>DirectQuery</li></ul></div>
+      <div><h3>Datos</h3><ul class="chips"><li>PostgreSQL</li><li>SQL con IA</li><li>Python con IA</li><li>Postman</li><li>Google Apps Script</li><li>Excel avanzado</li></ul></div>
+      <div><h3>Sistemas</h3><ul class="chips"><li>Tango Gestión</li><li>Odoo</li><li>Sigma</li><li>Fudo</li></ul></div>
+      <div><h3>Finanzas</h3><ul class="chips"><li>Tesorería</li><li>Conciliaciones</li><li>Flujo de caja</li><li>Cuentas corrientes</li></ul></div>
+    </div>
+    <div class="edu">
+      <div><h3>Ciencias Económicas</h3><p>Universidad Nacional del Nordeste (UNNE) · cursada parcial, 2011–2016</p></div>
+      <div><h3>En formación</h3><p>Microsoft Fabric, Azure Data Factory, Databricks y PySpark</p></div>
+      <div><h3>Idiomas</h3><p>Español nativo · Inglés intermedio (B1)</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="contacto">
+    <div class="contact">
+      <div>
+        <h2>¿Necesitás un tablero que cierre?</h2>
+        <p class="eyebrow">Remoto o presencial en Corrientes</p>
+        <div class="mail">
+          <code id="mail">g.galeano1994@gmail.com</code>
+          <button class="btn" id="copy" type="button">Copiar email</button>
+        </div>
+        <div class="copied" id="copied" aria-live="polite"></div>
+      </div>
+      <div class="links">
+        <a class="btn solid" href="mailto:g.galeano1994@gmail.com">Escribirme</a>
+        <a class="btn" href="https://www.linkedin.com/in/gabrielgaleanoo1994" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/ggaleano1994-git/bi-portfolio" target="_blank" rel="noopener">Portfolio en GitHub</a>
+        <a class="btn" href="cv/Gabriel_Galeano_CV.pdf" target="_blank" rel="noopener">CV en PDF</a>
+      </div>
+    </div>
+    <footer><span>Gabriel Galeano · Corrientes, Argentina</span><span>Cifras reales de proyectos; capturas con datos anonimizados.</span></footer>
+  </section>
+</main>
+
+<script>
+(function () {
+  var copy = document.getElementById("copy"), mail = document.getElementById("mail"), msg = document.getElementById("copied");
+  copy.addEventListener("click", function () {
+    var text = mail.textContent;
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(mail);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      msg.textContent = "Email seleccionado: copialo con Ctrl+C.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { msg.textContent = "Email copiado."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+
+</body>
+</html>
